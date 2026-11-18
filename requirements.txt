@@ -1,0 +1,8 @@
+pillow
+numpy
+openai>=1.40
+# Only for the Qwen-Image-Edit example backend
+torch
+diffusers>=0.36
+transformers
+accelerate
