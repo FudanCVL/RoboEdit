@@ -1,6 +1,6 @@
 """Step1X-Edit v1.2 (Step1XEditPipelineV1P2) with its thinking and reflection modes, one input image.
 
-The pipeline is not in diffusers main yet; install the branch its model card names:
+The pipeline comes from this diffusers branch, not diffusers main:
 pip install git+https://github.com/Peyton-Chen/diffusers.git@step1xedit_v1p2
 """
 import torch

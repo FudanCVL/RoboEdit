@@ -28,7 +28,7 @@ frames/<id>/*.jpg
 python -m roboedit.generate --model qwen-image-edit --data data/RoboEdit --out runs/qwen-image-edit
 ```
 
-| `--model` | Max input images |
+| `--model` | Max input images (- = no limit) |
 |---|---|
 | `qwen-image-edit` (Qwen-Image-Edit-2511) | - |
 | `qwen-image-2.1` | 10 |
