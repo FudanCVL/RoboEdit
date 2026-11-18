@@ -11,7 +11,15 @@ Add a model: write a module here and register its class in MODELS ("module:Class
 """
 import importlib
 
-MODELS = {"identity": "identity:Identity", "qwen-image-edit": "qwen_image_edit:QwenImageEdit"}
+MODELS = {
+    "identity": "identity:Identity",
+    "qwen-image-edit": "qwen_image_edit:QwenImageEdit",
+    "qwen-image-2.1": "qwen_image21:QwenImage21",
+    "flux-2-dev": "flux2:Flux2",
+    "flux-3-image-klein": "flux3_klein:Flux3Klein",
+    "longcat-image-edit": "longcat_image_edit:LongCatImageEdit",
+    "step1x-edit": "step1x_edit:Step1XEdit",
+}
 
 
 def model_class(name):
