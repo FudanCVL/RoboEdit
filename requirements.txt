@@ -1,8 +1,0 @@
-pillow
-numpy
-openai>=1.40
-# Model backends (FLUX.3 Klein needs diffusers newer than 0.41; Step1X-Edit needs its own branch, see its module)
-torch
-diffusers @ git+https://github.com/huggingface/diffusers
-transformers>=5.0
-accelerate

@@ -1,0 +1,28 @@
+[project]
+name = "roboedit"
+version = "0.1.0"
+description = "RoboEdit: Benchmarking Visual Goal Editing for Embodied Manipulation"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = [
+    "pillow",
+    "numpy",
+    "openai>=1.40",
+]
+
+[project.optional-dependencies]
+# The open model backends in roboedit/models. FLUX.3 Klein and Qwen-Image-2.1 need diffusers newer than 0.41;
+# Step1X-Edit needs its own diffusers branch (see roboedit/models/step1x_edit.py).
+models = [
+    "torch>=2.8",
+    "diffusers @ git+https://github.com/huggingface/diffusers",
+    "transformers>=5.0",
+    "accelerate",
+]
+
+[tool.setuptools]
+packages = ["roboedit", "roboedit.models"]
+
+[tool.setuptools.package-data]
+roboedit = ["judge_prompt.md"]

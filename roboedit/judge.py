@@ -2,15 +2,17 @@
 the aggregation of judgments into scores (each task scores its own runs, tasks.py)."""
 import base64
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 import json
 import math
 from pathlib import Path
 from statistics import mean
 
+from openai import OpenAI
 from PIL import Image
 
-from .data import criteria
+from .data import criteria, read_json, save_json
 from .tasks import TASKS
 
 PROMPT = (Path(__file__).parent / "judge_prompt.md").read_text()
@@ -191,3 +193,54 @@ def aggregate(packet, judged):
         contrasts.append({"task": name, "name": label, "matched_case_ids": common, "gain_score_points":
                           mean(by_condition[positive][k] - by_condition[baseline][k] for k in common) if complete else None})
     return {"runs": results, "cases": cases, "summary": summary, "contrasts": contrasts}
+
+
+# A run's judging and scores
+
+
+def sample_id(request_id, k):
+    """Sample k > 0 of a request is judged with seed 42 + k into <experiment>@k.json."""
+    return request_id + (f"@{k}" if k else "")
+
+
+def judge_run(run, reqs, judge_model, reasoning_effort="medium", samples=1, workers=8):
+    """Judge every request sample that has no judgment yet. An answer that is cut off or not valid JSON leaves
+    <experiment>.failed (delete it to retry)."""
+    client = OpenAI(timeout=1800)
+
+    def one(req, k):
+        key = sample_id(req["id"], k)
+        row = judge(client, judge_model, reasoning_effort, req, 42 + k)
+        if row is None:
+            save_json(run.judgment(key, ".failed"), dict(reason="Judge answer cut off or not valid JSON"))
+        else:
+            save_json(run.judgment(key), row)
+        print("JUDGED", key, "failed" if row is None else "", flush=True)
+
+    todo = [(q, k) for q in reqs for k in range(samples) if not run.judged(sample_id(q["id"], k))]
+    print(len(todo), "judgments to make", flush=True)
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for future in [pool.submit(one, q, k) for q, k in todo]:
+            future.result()
+
+
+def score_run(run, packet, samples=1):
+    """Aggregate each sample's judgments, average the samples into <run>/scores.json and return it."""
+    judged = [{} for _ in range(samples)]
+    for q in requests(packet):
+        for k in range(samples):
+            path = run.judgment(sample_id(q["id"], k))
+            if path.exists():
+                judged[k][q["id"]] = read_json(path)
+    per_sample = [aggregate(packet, rows) for rows in judged]
+    for scores in per_sample:
+        for summary in scores["summary"]:
+            values = [r["score"] for r in scores["cases"] if r["score"] is not None and all(r[k] == summary[k] for k in GROUP)]
+            summary["preview_score_0_100"] = mean(values) if values else None
+            summary["measured_cases"] = len(values)
+    scores = average(per_sample)
+    for summary, *rows in zip(scores["summary"], *(s["summary"] for s in per_sample)):
+        summary["status"] = "complete" if summary["score_0_100"] is not None else "incomplete"
+        summary["sample_preview_0_100"] = [r["preview_score_0_100"] for r in rows]
+    save_json(run.root / "scores.json", scores)
+    return scores
