@@ -6,7 +6,7 @@ Kaining Ying<sup>*</sup>, Zhiquan Wu<sup>*</sup>, Guanglu Wan, Jie Hu, Henghui D
 
 [![Project Page](https://img.shields.io/badge/Project-Page-514579?logo=googlechrome&logoColor=white)](https://fudancvl.github.io/robotics/roboedit/)
 [![Paper](https://img.shields.io/badge/Paper-PDF-b31b1b?logo=adobeacrobatreader&logoColor=white)](RoboEdit.pdf)
-[![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Dataset-ffd21e)](https://huggingface.co/datasets/FudanCVL/RoboEdit)
+![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Dataset%20(coming%20soon)-lightgrey)
 
 ![RoboEdit](assets/teaser.png)
 
@@ -16,7 +16,7 @@ Kaining Ying<sup>*</sup>, Zhiquan Wu<sup>*</sup>, Guanglu Wan, Jie Hu, Henghui D
 
 - [x] Paper ([RoboEdit.pdf](RoboEdit.pdf))
 - [x] Generation and evaluation code, with backends for six open editing models (Apache-2.0)
-- [ ] [RoboEdit dataset](https://huggingface.co/datasets/FudanCVL/RoboEdit) (cases, frames and judge criteria), under CC BY-NC-SA 4.0
+- [ ] RoboEdit dataset (cases, frames and judge criteria) on Hugging Face, under CC BY-NC-SA 4.0 (coming soon)
 
 ## Installation
 
@@ -27,7 +27,7 @@ pip install -e .              # evaluation only
 pip install -e ".[models]"    # plus the open model backends
 ```
 
-Download the dataset (3.7 GB):
+Download the dataset (3.7 GB, available on Hugging Face soon):
 
 ```bash
 huggingface-cli download FudanCVL/RoboEdit --repo-type dataset --local-dir data/RoboEdit
